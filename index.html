@@ -1,23 +1,71 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VHDL - Sistema de Conversão</title>
+    <title>VHDL CONVERT</title>
     <style>
-        body { font-family: Arial, sans-serif; background: #000000; color: #fffb00; padding: 20px; }
-        h1 { text-align: center; }
-        label { display: block; margin: 10px 0 5px; }
-        input, select, button { padding: 8px; margin-bottom: 15px; width: 100%; max-width: 300px; }
-        .resultado { margin-top: 20px; font-weight: bold; font-size: 1.2em; }
-        .container { display: flex; flex-direction: column; align-items: center; }
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0D0D0D;
+            color: #ffee00;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin: 10px 0 5px;
+        }
+
+        input,
+        select,
+        button {
+            padding: 8px;
+            margin-bottom: 15px;
+            width: 100%;
+            max-width: 400px;
+            font-size: 16px;
+        }
+
+        .resultado {
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 1.1em;
+            white-space: pre-wrap;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        button {
+            cursor: pointer;
+            background: #151515;
+            border: 1px solid #ffee00;
+            color: #ffee00;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #ffee00;
+            color: #0D0D0D;
+        }
     </style>
 </head>
+
 <body>
-    <h1>VHDL CONVERT</h1>
+    <h1>VHDL - CONVERSOR DE VALORES E VETORES</h1>
     <div class="container">
-        <label for="entrada">Digite o valor:</label>
-        <input type="text" id="entrada" placeholder="Ex: 123">
+        <label for="entrada">Digite o valor ou vetor de bits:</label>
+        <input type="text" id="entrada" placeholder="Ex: 101010 ou 12345">
 
         <label for="tipo">Escolha o tipo de conversão:</label>
         <select id="tipo">
@@ -32,7 +80,7 @@
 
         <button onclick="converter()">Converter</button>
 
-        <div class="resultado" id="resultado">Resultado: </div>
+        <div class="resultado" id="resultado">Resultado:</div>
     </div>
 
     <script>
@@ -41,34 +89,53 @@
             const tipo = document.getElementById("tipo").value;
             let resultado = "";
 
-            switch(tipo) {
-                case "bin2dec":
-                    resultado = parseInt(entrada, 2);
-                    break;
-                case "dec2bin":
-                    resultado = (parseInt(entrada, 10) >>> 0).toString(2);
-                    break;
-                case "bin2hex":
-                    resultado = "0x" + (parseInt(entrada, 2).toString(16)).toUpperCase();
-                    break;
-                case "sl2slv":
-                    resultado = entrada.length === 1 ? entrada + "0000000000000000" : entrada;
-                    break;
-                case "slv2sl":
-                    resultado = entrada[0];
-                    break;
-                case "m2cm":
-                    resultado = parseFloat(entrada) * 100;
-                    break;
-                case "cm2m":
-                    resultado = parseFloat(entrada) / 100;
-                    break;
-                default:
-                    resultado = "Tipo inválido";
+            try {
+                switch (tipo) {
+                    case "bin2dec":
+                        // suporta vetores de maior valor usando BigInt
+                        resultado = BigInt("0b" + entrada).toString(10);
+                        break;
+                    case "dec2bin":
+                        resultado = BigInt(entrada).toString(2);
+                        break;
+                    case "bin2hex":
+                        resultado = "0x" + BigInt("0b" + entrada).toString(16).toUpperCase();
+                        break;
+                    case "sl2slv":
+                        // simula STD_LOGIC_VECTOR (preenche com zeros até 32 bits)
+                        resultado = entrada.padEnd(32, "0");
+                        break;
+                    case "slv2sl":
+                        // pega apenas o primeiro bit
+                        resultado = entrada.length > 0 ? entrada[0] : "0";
+                        break;
+                    case "m2cm":
+                        resultado = (parseFloat(entrada) * 100).toString();
+                        break;
+                    case "cm2m":
+                        resultado = (parseFloat(entrada) / 100).toString();
+                        break;
+                    default:
+                        resultado = "Tipo inválido";
+                }
+            } catch (e) {
+                resultado = "Erro: valor inválido para a conversão";
             }
 
-            document.getElementById("resultado").innerText = "Resultado: " + resultado;
+            // múltiplos formatos para visualização
+            let multi = "";
+            if (tipo.startsWith("bin") || tipo.startsWith("dec") || tipo.startsWith("slv") || tipo.startsWith("sl")) {
+                try {
+                    const valor = BigInt(tipo.startsWith("dec") ? entrada : "0b" + entrada);
+                    multi = "\nBinário  : " + valor.toString(2).padStart(64, "0") +
+                        "\nDecimal  : " + valor.toString(10) +
+                        "\nHexa     : 0x" + valor.toString(16).toUpperCase();
+                } catch { }
+            }
+
+            document.getElementById("resultado").innerText = "Resultado: " + resultado + multi;
         }
     </script>
 </body>
+
 </html>
