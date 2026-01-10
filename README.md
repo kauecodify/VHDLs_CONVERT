@@ -1,6 +1,6 @@
 # VHDLs_CONVERT
 
-### Sistema de conversão de valores
+### Sistema de conversão de valores (circuitos digitais | 4º semestre - treino)
 
 ---
 
