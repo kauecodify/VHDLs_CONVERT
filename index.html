@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VHDL - Sistema de Conversão</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #000000; color: #fffb00; padding: 20px; }
+        h1 { text-align: center; }
+        label { display: block; margin: 10px 0 5px; }
+        input, select, button { padding: 8px; margin-bottom: 15px; width: 100%; max-width: 300px; }
+        .resultado { margin-top: 20px; font-weight: bold; font-size: 1.2em; }
+        .container { display: flex; flex-direction: column; align-items: center; }
+    </style>
+</head>
+<body>
+    <h1>VHDL CONVERT</h1>
+    <div class="container">
+        <label for="entrada">Digite o valor:</label>
+        <input type="text" id="entrada" placeholder="Ex: 123">
+
+        <label for="tipo">Escolha o tipo de conversão:</label>
+        <select id="tipo">
+            <option value="bin2dec">Binário → Decimal</option>
+            <option value="dec2bin">Decimal → Binário</option>
+            <option value="bin2hex">Binário → Hexadecimal</option>
+            <option value="sl2slv">STD_LOGIC → STD_LOGIC_VECTOR</option>
+            <option value="slv2sl">STD_LOGIC_VECTOR → STD_LOGIC</option>
+            <option value="m2cm">Metros → Centímetros</option>
+            <option value="cm2m">Centímetros → Metros</option>
+        </select>
+
+        <button onclick="converter()">Converter</button>
+
+        <div class="resultado" id="resultado">Resultado: </div>
+    </div>
+
+    <script>
+        function converter() {
+            const entrada = document.getElementById("entrada").value.trim();
+            const tipo = document.getElementById("tipo").value;
+            let resultado = "";
+
+            switch(tipo) {
+                case "bin2dec":
+                    resultado = parseInt(entrada, 2);
+                    break;
+                case "dec2bin":
+                    resultado = (parseInt(entrada, 10) >>> 0).toString(2);
+                    break;
+                case "bin2hex":
+                    resultado = "0x" + (parseInt(entrada, 2).toString(16)).toUpperCase();
+                    break;
+                case "sl2slv":
+                    resultado = entrada.length === 1 ? entrada + "0000000000000000" : entrada;
+                    break;
+                case "slv2sl":
+                    resultado = entrada[0];
+                    break;
+                case "m2cm":
+                    resultado = parseFloat(entrada) * 100;
+                    break;
+                case "cm2m":
+                    resultado = parseFloat(entrada) / 100;
+                    break;
+                default:
+                    resultado = "Tipo inválido";
+            }
+
+            document.getElementById("resultado").innerText = "Resultado: " + resultado;
+        }
+    </script>
+</body>
+</html>
